@@ -1,0 +1,2355 @@
+{
+  "name": "supabase , clio to vector store embedding (master_document flow)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "=https://app.clio.com/api/v4/documents/{{ $('Loop Over Items2').item.json.raw_data.id }}/download",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=data"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1712,
+        2144
+      ],
+      "id": "cd6caecf-1c81-4ceb-af5f-242f9bf5171b",
+      "name": "clio- donwload doc",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "ce085574-33a0-452c-ac9e-004dacc15244",
+      "name": "Embeddings OpenAI3",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1,
+      "position": [
+        4576,
+        2432
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "ma6N56muDWXyYwFz",
+          "name": "Open AI - CAIS Internal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        4624,
+        2176
+      ],
+      "id": "2501246f-c939-45bd-b7e6-b136e46c92a0",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "oLirRG8d80jE7qbg",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "069d067c-3534-4939-8ff4-34dee02a9436",
+              "name": "content",
+              "value": "={{ $json.data || $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "948247fb-2abe-4be3-a7e4-a189cf3f10bb",
+              "name": "file_id",
+              "value": "={{ $('Set File ID1').item.json.file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "585e3860-b8a6-4e75-8f5b-0342489ee1a9",
+              "name": "file_type",
+              "value": "={{ $('Set File ID1').item.json.file_type }}",
+              "type": "string"
+            },
+            {
+              "id": "438a2ce2-81aa-4c7c-b515-fcd81b05ce8c",
+              "name": "file_name",
+              "value": "={{ $('Set File ID1').item.json.file_name }}",
+              "type": "string"
+            },
+            {
+              "id": "50dd150f-7418-4d0d-b49c-7c099c71b18a",
+              "name": "file_owners",
+              "value": "={{ $('Set File ID1').item.json.file_owners_email }}",
+              "type": "string"
+            },
+            {
+              "id": "ac45fcd3-441e-45c0-8791-0377092c1c64",
+              "name": "file_createdTime",
+              "value": "={{ $('Set File ID1').item.json.file_createdTime }}",
+              "type": "string"
+            },
+            {
+              "id": "ddf9b2f1-b73d-4492-abc1-196dd390eae5",
+              "name": "file_size_bytes",
+              "value": "={{ $('Set File ID1').item.json.file_size_bytes }}",
+              "type": "string"
+            },
+            {
+              "id": "a947b700-4a6d-4f3e-925b-ce3f1a5b9250",
+              "name": "file_UpdatedTime",
+              "value": "={{ $('Set File ID1').item.json.file_UpdatedTime }}",
+              "type": "string"
+            },
+            {
+              "id": "6fd53251-c030-47f8-a864-fc18e5a9eecf",
+              "name": "row_id",
+              "value": "={{ $('Set File ID1').item.json.row_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a83fb851-1bbb-4cea-99bc-1dbd3539af9f",
+              "name": "source_entity_id",
+              "value": "={{ $('Set File ID1').item.json.source_entity_id }}",
+              "type": "string"
+            },
+            {
+              "id": "bd475f7e-7fa8-41b1-b93b-01116ee02182",
+              "name": "source_event_tbl_id",
+              "value": "={{ $('Set File ID1').item.json.source_event_tbl_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9c104347-4ef1-4e83-9732-d1bb59509af4",
+              "name": "latest_document_version",
+              "value": "={{ $('Set File ID1').item.json.latest_document_version }}",
+              "type": "object"
+            },
+            {
+              "id": "216abb9a-30fe-413a-abc4-d5f795b4a939",
+              "name": "document_category",
+              "value": "={{ $('Set File ID1').item.json.document_category }}",
+              "type": "string"
+            },
+            {
+              "id": "0e99bd76-8ac7-4e88-af1e-66f04c32071c",
+              "name": "matter",
+              "value": "={{ $('Set File ID1').item.json.matter }}",
+              "type": "object"
+            },
+            {
+              "id": "eea5986d-17cf-40c0-980a-9d157ec668b7",
+              "name": "group",
+              "value": "={{ $('Set File ID1').item.json.group }}",
+              "type": "object"
+            },
+            {
+              "id": "91c64730-6ab3-4724-9eba-e82f7db38695",
+              "name": "parent",
+              "value": "={{ $('Set File ID1').item.json.parent }}",
+              "type": "object"
+            },
+            {
+              "id": "3be0fa9b-2558-4798-9254-f41c6567b372",
+              "name": "contact",
+              "value": "={{ $('Set File ID1').item.json.contact }}",
+              "type": "object"
+            },
+            {
+              "id": "125d340a-98e8-4041-94fa-201d441f8e64",
+              "name": "creator",
+              "value": "={{ $('Set File ID1').item.json.creator }}",
+              "type": "object"
+            },
+            {
+              "id": "0807c383-88d6-4bf4-bc20-f31781d3b762",
+              "name": "external_properties",
+              "value": "={{ $('Set File ID1').item.json.external_properties }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "c8f21dba-b3ef-4018-837f-230fa427e135",
+      "name": "Get Values & metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4336,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "destinationOutputField": "data"
+      },
+      "id": "f0148896-4500-4ede-a627-5ac294707fad",
+      "name": "DOCX to Text",
+      "type": "n8n-nodes-docx-converter.docxToText",
+      "typeVersion": 1,
+      "position": [
+        3104,
+        2368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mistral.ai/v1/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "mistralCloudApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "purpose",
+              "value": "ocr"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3248,
+        1744
+      ],
+      "id": "ca148c2e-8f58-45cb-af9b-33e060759bec",
+      "name": "Upload File1",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "tXF8llukpbWxSXPo",
+          "name": "Mistral - CAIS key1- general key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5aadca7f-8f88-417f-b80e-a14bb79f6990",
+              "name": "data",
+              "value": "={{ $json.pages.map(p => p.markdown).join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4000,
+        1744
+      ],
+      "id": "70c1c18e-dca4-4409-9cf8-0ae5534be618",
+      "name": "Aggregate Markdown1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4a63774b-98fb-4f42-af92-5bf4ff6017ca",
+              "leftValue": "={{ $json.text.replace(/[\\n\\r\\s]/g, '').length }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3456,
+        1520
+      ],
+      "id": "e820084f-502e-4fd4-9343-47dd7b08eaa1",
+      "name": "Is OCR Needed?1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.mistral.ai/v1/files/{{ $json.id }}/url",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "mistralCloudApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "expiry",
+              "value": "24"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3440,
+        1744
+      ],
+      "id": "73b73baf-35cc-4396-addf-a7519ceb2f51",
+      "name": "Get url",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "tXF8llukpbWxSXPo",
+          "name": "Mistral - CAIS key1- general key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mistral.ai/v1/ocr",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "mistralCloudApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"mistral-ocr-latest\",\n  \"document\": {\n    \"type\": \"document_url\",\n    \"document_url\": \"{{ $json.url }}\"\n  },\n  \"include_image_base64\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3632,
+        1744
+      ],
+      "id": "a6d721ce-bf8d-40ec-8f73-c39529fd136e",
+      "name": "Get OCR",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "tXF8llukpbWxSXPo",
+          "name": "Mistral - CAIS key1- general key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "id": "fc165fcd-9836-4a69-9b4b-13aa173296a6",
+      "name": "Extract Document Text1",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        2688
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "755c891a-6dcd-43b4-9c2e-7f58ff01d302",
+              "name": "row_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "10646eae-ae46-4327-a4dc-9987c2d76173",
+              "name": "file_id",
+              "value": "={{ $json.raw_data.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f4536df5-d0b1-4392-bf17-b8137fb31a44",
+              "name": "file_type",
+              "value": "={{ $json.raw_data.content_type }}",
+              "type": "string"
+            },
+            {
+              "id": "77d782de-169d-4a46-8a8e-a3831c04d90f",
+              "name": "file_name",
+              "value": "={{ $json.raw_data.name }}",
+              "type": "string"
+            },
+            {
+              "id": "25bb6268-a27c-4045-bdcd-2396300b30d3",
+              "name": "file_owners_email",
+              "value": "={{ $json.raw_data.creator.email }}",
+              "type": "string"
+            },
+            {
+              "id": "66f035d0-fa5e-4b36-a59c-6d454196c8e3",
+              "name": "file_createdTime",
+              "value": "={{ $json.raw_data.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "65d6bd41-eb90-4cfb-bc82-6d79816bad9b",
+              "name": "file_UpdatedTime",
+              "value": "={{ $json.raw_data.updated_at }}",
+              "type": "string"
+            },
+            {
+              "id": "99acf672-1edd-4047-87aa-5f1e2cf58c64",
+              "name": "file_size_bytes",
+              "value": "={{ $json.raw_data.size }}",
+              "type": "string"
+            },
+            {
+              "id": "b3bff31a-8c77-4fa5-85cb-103319f8be42",
+              "name": "source_entity_id",
+              "value": "={{ $json.source_entity_id }}",
+              "type": "string"
+            },
+            {
+              "id": "95f823d1-45ca-42dc-af40-4d45ef2c31dc",
+              "name": "source_event_tbl_id",
+              "value": "={{ $json.source_event_tbl_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5de02bad-466b-4750-b771-18153d31c0ea",
+              "name": "latest_document_version",
+              "value": "={{ $json.raw_data.latest_document_version }}",
+              "type": "object"
+            },
+            {
+              "id": "7c8d9047-5ef6-4c93-b7a5-1662641942dc",
+              "name": "document_category",
+              "value": "={{ $json.raw_data.document_category }}",
+              "type": "string"
+            },
+            {
+              "id": "9dae0635-048d-4ac2-a1cd-8f9d686f5d6a",
+              "name": "matter",
+              "value": "={{ $json.raw_data.matter }}",
+              "type": "object"
+            },
+            {
+              "id": "9f1a3959-4bc7-4b85-bd9f-132187e458d4",
+              "name": "group",
+              "value": "={{ $json.raw_data.group }}",
+              "type": "object"
+            },
+            {
+              "id": "86c9ace8-ee0f-48e6-b506-57063624e4af",
+              "name": "parent",
+              "value": "={{ $json.raw_data.parent }}",
+              "type": "object"
+            },
+            {
+              "id": "da342e86-27bb-4451-9f53-6926a683ad11",
+              "name": "contact",
+              "value": "={{ $json.raw_data.contact }}",
+              "type": "object"
+            },
+            {
+              "id": "1dfd943f-a465-4621-b044-c0320c4f19ea",
+              "name": "creator",
+              "value": "={{ $json.raw_data.creator }}",
+              "type": "object"
+            },
+            {
+              "id": "c8e5216c-67b3-48b4-8d5f-f5bc750e79f4",
+              "name": "external_properties",
+              "value": "={{ $json.raw_data.external_properties }}",
+              "type": "array"
+            },
+            {
+              "id": "dd4be332-c33a-4797-bc59-bf7b60bcf002",
+              "name": "is_deleted",
+              "value": "={{ $json.is_deleted }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true
+        }
+      },
+      "id": "7fcf28ec-a4ad-4a59-81f5-c87f9fbc1a4f",
+      "name": "Set File ID1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        2112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "3e4bab45-24c3-4c45-9c96-1be119d7ab1f",
+      "name": "Extract PDF Text1",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2656,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "defbff38-3ead-4fb1-ac25-df0b9ae062e9",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3168,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "concatenate",
+              "field": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fe724762-1ebb-4f6b-a230-b30db31f5fe4",
+      "name": "Summarize1",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1,
+      "position": [
+        3408,
+        2176
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "51b1842f-0ff4-420b-b0c4-8ad537a1a3f8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "2ae7faa7-a936-4621-a680-60c512163034",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "excel & csv"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "fc193b06-363b-4699-a97d-e5a850138b0e",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "=application/vnd.google-apps.spreadsheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sheets"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "b8ac9305-7ac2-4e3c-8d00-0566bbab7925",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "docx"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6f7ea269-1007-44e9-8fb7-15825cedf18c",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "image/jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "jpeg"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "4b0ac53c-5b90-401b-a8e8-e66fbfe06675",
+                    "leftValue": "={{ $binary.data.mimeType }}",
+                    "rightValue": "image/png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "png"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "2f738ced-e753-4ce5-ab4a-af702c343d0b",
+                    "leftValue": "={{ $binary.data.fileName }}",
+                    "rightValue": ".eml",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": ".eml"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "b69f5605-0179-4b02-9a32-e34bb085f82d",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "application/vnd.google-apps.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "docs"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "6d2113d7-d0f0-415a-9a27-c678531b6c42",
+                    "leftValue": "={{ $('Set File ID1').item.json.file_type }}",
+                    "rightValue": "image/gif",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "gif"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "8d6352d1-a9dc-44fc-9ee4-b0fa2bf4653d",
+      "name": "Switch1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2160,
+        2048
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "id": "b2d426ba-1d12-4e25-b73d-a7ee8a6f7aa1",
+      "name": "Extract from Excel1",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2944,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f422e2e0-381c-46ea-8f38-3f58c501d8b9",
+              "name": "schema",
+              "value": "={{ $('Extract from Excel1').isExecuted ? $('Extract from Excel1').first().json.keys().toJsonString() : $('Extract from CSV1').first().json.keys().toJsonString() }}",
+              "type": "string"
+            },
+            {
+              "id": "bb07c71e-5b60-4795-864c-cc3845b6bc46",
+              "name": "data",
+              "value": "={{ $json.concatenated_data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3600,
+        1984
+      ],
+      "id": "5dd6277a-be41-4ee9-96c0-86228192fd5c",
+      "name": "Set Schema1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2944,
+        2176
+      ],
+      "id": "6ac6ae1b-31f3-48ce-b3cb-ded7ec69af82",
+      "name": "Extract from CSV1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -128,
+        1968
+      ],
+      "id": "e6fb4194-2724-4d19-9843-27328ed0e8d3",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "document_rows",
+          "mode": "list",
+          "cachedResultName": "document_rows"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dataset_id": "={{ $('Set File ID1').item.json.file_id }}",
+            "row_data": "={{ $json.toJsonString().replaceAll(/'/g, \"''\") }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "dataset_id",
+              "displayName": "dataset_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_data",
+              "displayName": "row_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3168,
+        2176
+      ],
+      "id": "a37e5e69-076c-4c20-a02a-ab628cca190d",
+      "name": "Insert Table Rows1",
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "document_metadata",
+          "mode": "list",
+          "cachedResultName": "document_metadata"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Set File ID1').item.json.file_id }}",
+            "schema": "={{ $json.schema }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "schema",
+              "displayName": "schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3808,
+        1984
+      ],
+      "id": "b4dfde47-9ba2-4945-9412-3f56d55938ed",
+      "name": "Update Schema for Document Metadata1",
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $json.file_id }}"
+              },
+              {
+                "name": "file_type",
+                "value": "={{ $json.file_type }}"
+              },
+              {
+                "name": "file_name",
+                "value": "={{ $json.file_name }}"
+              },
+              {
+                "name": "file_UpdatedTime",
+                "value": "={{ $json.file_UpdatedTime }}"
+              },
+              {
+                "name": "file_owner",
+                "value": "={{ $json.file_owners }}"
+              },
+              {
+                "name": "file_createdTime",
+                "value": "={{ $json.file_createdTime }}"
+              },
+              {
+                "name": "file_size_bytes",
+                "value": "={{ $json.file_size_bytes }}"
+              },
+              {
+                "name": "external_properties",
+                "value": "={{ $json.external_properties }}"
+              },
+              {
+                "name": "creator",
+                "value": "={{ $json.creator }}"
+              },
+              {
+                "name": "contact",
+                "value": "={{ $json.contact }}"
+              },
+              {
+                "name": "parent",
+                "value": "={{ $json.parent }}"
+              },
+              {
+                "name": "group",
+                "value": "={{ $json.group }}"
+              },
+              {
+                "name": "matter",
+                "value": "={{ $json.matter }}"
+              },
+              {
+                "name": "document_category",
+                "value": "={{ $json.document_category }}"
+              },
+              {
+                "name": "latest_document_version",
+                "value": "={{ $json.latest_document_version }}"
+              },
+              {
+                "name": "source_event_tbl_id",
+                "value": "={{ $json.source_event_tbl_id }}"
+              },
+              {
+                "name": "source_entity_id",
+                "value": "={{ $json.source_entity_id }}"
+              },
+              {
+                "name": "row_id",
+                "value": "={{ $json.row_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        4848,
+        2416
+      ],
+      "id": "fd86fa9d-d3de-49c5-a062-139511e3a19f",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {
+          "splitCode": "markdown"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        5008,
+        2576
+      ],
+      "id": "38b710cf-375d-44bf-9045-c05671dc1b40",
+      "name": "Recursive Character Text Splitter1"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "document_metadata",
+          "mode": "list",
+          "cachedResultName": "document_metadata"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Set File ID1').item.json.file_id }}",
+            "title": "={{ $('Set File ID1').item.json.file_name }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "schema",
+              "displayName": "schema",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        976,
+        1952
+      ],
+      "id": "ae4b07ab-8e99-41a9-9579-db5e576e068b",
+      "name": "Insert Document Metadata",
+      "executeOnce": true,
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "delete",
+        "tableId": "documents",
+        "filterType": "string",
+        "filterString": "=metadata->>file_id=like.*{{ $json.file_id }}*"
+      },
+      "id": "1a90365f-694a-465f-a97e-80311ea430e3",
+      "name": "Delete Old Docs from vector",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        448,
+        1968
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "oLirRG8d80jE7qbg",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "delete",
+        "tableId": "document_rows",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "=dataset_id",
+              "condition": "eq",
+              "keyValue": "={{ $('Set File ID1').item.json.file_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        688,
+        2144
+      ],
+      "id": "2b4f6b73-741c-4330-ba75-002ac8617180",
+      "name": "Delete Old Data Rows",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "oLirRG8d80jE7qbg",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## For Documets",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -592,
+        1856
+      ],
+      "typeVersion": 1,
+      "id": "3b41c0c2-a50c-44c3-8463-f55aa12be42c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "master_documents",
+          "mode": "list",
+          "cachedResultName": "master_documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Get Values & metadata').item.json.row_id }}",
+            "source_entity_id": "={{ $('Get Values & metadata').item.json.source_entity_id }}",
+            "vectorized": "={{ true }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_entity_id",
+              "displayName": "source_entity_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_data",
+              "displayName": "raw_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "synced_at",
+              "displayName": "synced_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_event_tbl_id",
+              "displayName": "source_event_tbl_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "is_deleted",
+              "displayName": "is_deleted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "vectorized",
+              "displayName": "vectorized",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5200,
+        2176
+      ],
+      "id": "f286b641-ccb4-4e86-83dc-c96c57a95639",
+      "name": "Update rows in a table1",
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.clio.com/oauth/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "authorization_code"
+            },
+            {
+              "name": "client_id",
+              "value": "IHwk59a9ZZD92aJPZYMZonZtNPDyjvKNt6XbAZJd"
+            },
+            {
+              "name": "client_secret",
+              "value": "QLGwpF2KrzfMp38rGDzh4kbAUQvvucSu7iiDvbY3"
+            },
+            {
+              "name": "redirect_uri",
+              "value": "https://n8n.customaistudio.io/rest/oauth2-credential/callback"
+            },
+            {
+              "name": "code",
+              "value": "oZceeg9SMIt9S4v6cWxr"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1504,
+        2144
+      ],
+      "id": "786e8979-a462-402f-a070-a3cb6db638b9",
+      "name": "Clio - Exchange Code for Token1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        4976,
+        2176
+      ],
+      "id": "87cc16d8-d356-4d0b-aaf9-11b2ebe3d076",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM public.master_documents\nWHERE\n  raw_data IS NOT NULL\n  AND vectorized IS NULL\n  AND (raw_data ->> 'content_type' NOT IN ('image/png', 'image/jpeg','image/gif'))\n  AND (raw_data ->> 'name' NOT LIKE '%.eml')\nLIMIT 30;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -432,
+        1968
+      ],
+      "id": "d5baf21f-9767-421b-9ed9-7d850900faab",
+      "name": "Get 500 but no image types",
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2976,
+        2480
+      ],
+      "id": "b20e4566-2ac8-4915-aece-04d163f9ac7d",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code Node: The ultimate .eml parser. It intelligently finds the best text to use,\n// decodes it, extracts structured data, and combines everything into a single text field.\n\n/**\n * Decodes an email body based on its transfer encoding.\n */\nfunction decodeBody(body, encoding) {\n  const lowerEncoding = (encoding || '7bit').toLowerCase().trim();\n  switch (lowerEncoding) {\n    case 'base64':\n      return Buffer.from(body, 'base64').toString('utf8');\n    case 'quoted-printable':\n      // Improved regex to handle various line endings and encoded characters\n      return body\n        .replace(/=\\r\\n/g, '') // Soft line breaks\n        .replace(/=([A-F0-9]{2})/g, (_match, hex) => String.fromCharCode(parseInt(hex, 16)));\n    default:\n      return body;\n  }\n}\n\n/**\n * NEW: A robust helper to get a specific header value from a block of headers.\n */\nfunction getHeaderValue(headerBlock, headerName) {\n    const regex = new RegExp(`^${headerName}:\\\\s*([^\\\\r\\\\n]+)`, 'im');\n    const match = headerBlock.match(regex);\n    return match ? match[1].trim() : null;\n}\n\n/**\n * REWRITTEN: The MASTER function to get the best possible text from an email.\n * It is now much more robust for both single-part and multipart emails.\n */\nfunction getBestDecodedTextBody(emlContent) {\n    if (!emlContent || typeof emlContent !== 'string') return null;\n\n    const [headerBlock, bodyBlock] = emlContent.split(/\\r\\n\\r\\n/s, 2);\n    if (!bodyBlock) return ''; // No body content\n\n    const mainContentType = getHeaderValue(headerBlock, 'Content-Type') || '';\n    const boundaryMatch = mainContentType.match(/boundary=\"?([^\"]+)\"?/);\n\n    const parsePart = (contentTypePattern) => {\n        // If not multipart, check the main headers\n        if (!boundaryMatch) {\n            if (mainContentType.includes(contentTypePattern)) {\n                const encoding = getHeaderValue(headerBlock, 'Content-Transfer-Encoding');\n                return decodeBody(bodyBlock, encoding);\n            }\n            return null;\n        }\n\n        // If multipart, find the specific part\n        const boundary = boundaryMatch[1];\n        const partRegex = new RegExp(`Content-Type:\\\\s*${contentTypePattern}[\\\\s\\\\S]*?(\\\\r\\\\n\\\\r\\\\n[\\\\s\\\\S]*?)(?=\\\\r\\\\n--${boundary})`, 'i');\n        const partMatch = emlContent.match(partRegex);\n        if (!partMatch || !partMatch[1]) return null;\n        \n        const partContent = partMatch[0]; // The full part block\n        const partBody = partMatch[1].trim();\n        const encodingRegex = /Content-Transfer-Encoding:\\s*([^\\s;]+)/i;\n        const encodingMatch = partContent.match(encodingRegex);\n        const encoding = encodingMatch ? encodingMatch[1] : '7bit';\n        \n        return decodeBody(partBody, encoding);\n    };\n\n    // 1. Try to get plain text.\n    let plainText = parsePart('text/plain');\n    if (plainText) return plainText;\n\n    // 2. Fallback to HTML.\n    let htmlText = parsePart('text/html');\n    if (htmlText) {\n        return htmlText\n            .replace(/<style[^>]*>[\\s\\S]*?<\\/style>/gi, '')\n            .replace(/<script[^>]*>[\\s\\S]*?<\\/script>/gi, '')\n            .replace(/<[^>]*>/g, ' ')\n            .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n            .replace(/\\s\\s+/g, ' ').trim(); // Consolidate whitespace\n    }\n    \n    // 3. Last resort for emails without clear content-type in parts (rare)\n    if (!boundaryMatch) {\n        const encoding = getHeaderValue(headerBlock, 'Content-Transfer-Encoding');\n        return decodeBody(bodyBlock, encoding);\n    }\n    \n    return null;\n}\n\n\n/**\n * REVISED: Extracts structured data from headers and body.\n */\nfunction extractStructuredData(emlContent, textBody) {\n    if (!textBody && !emlContent) return {};\n    const details = {};\n\n    // Extract from headers (more reliable)\n    const subjectMatch = emlContent.match(/^Subject:\\s*(.*)/im);\n    if (subjectMatch) details.subject = subjectMatch[1].trim();\n\n    if (!textBody) return details;\n    \n    // Regex improved to handle optional whitespace around the colon\n    const patterns = {\n        caseNumber: /Case Number\\s*:\\s*(.*)/i,\n        caseStyle: /Case Style\\s*:\\s*(.*)/i,\n        eventType: /Event Type\\s*:\\s*(.*)/i,\n        eventDate: /Event Date\\s*:\\s*(.*)/i,\n        eventTime: /Event Time\\s*:\\s*(.*)/i,\n        presidingJudge: /Presiding Judge\\s*:\\s*(.*)/i\n    };\n    for (const key in patterns) {\n        const match = textBody.match(patterns[key]);\n        if (match && match[1]) details[key] = match[1].trim();\n    }\n    return details;\n}\n\n/**\n * Formats the structured data object into a human-readable string.\n */\nfunction formatStructuredData(data) {\n    if (Object.keys(data).length === 0) {\n        return \"\";\n    }\n\n    let summary = \"Email Content Summary:\\n\";\n    const labelMap = {\n        subject: \"Subject\",\n        caseNumber: \"Case Number\",\n        caseStyle: \"Case Style\",\n        eventType: \"Event Type\",\n        eventDate: \"Event Date\",\n        eventTime: \"Event Time\",\n        presidingJudge: \"Presiding Judge\"\n    };\n\n    for (const key in labelMap) {\n        if (data[key]) {\n            summary += `${labelMap[key]}: ${data[key]}\\n`;\n        }\n    }\n    return summary.trim();\n}\n\n/**\n * ENHANCED: Extracts the core \"human\" message with better boilerplate removal.\n */\nfunction extractCoreMessage(textBody) {\n  if (!textBody) return \"\";\n  // Added more robust regex patterns\n  const cutoffPatterns = [\n    /^> ?/i, // Quoted reply lines\n    /^From: .*<.*@.*>/i,\n    /^Sent: /i,\n    /^On .* wrote:$/i,\n    /^(Thanks|Thank you|Best regards|Sincerely|Regards|Kind regards|Warm regards),?$/i, // More salutations\n    /^[_\\s-]*confidentiality notice/i,\n    /^[-_*]{10,}/, // Signature separator line like '----------'\n    /^--\\s*$/,\n    /^[TF]:\\s*\\(\\d{3}\\)/i,\n    /^\\$?\\d+[BMTK]\\+ Recovered/i,\n\n    /^Email Content Summary:/i \n  ];\n  const lines = textBody.split('\\n');\n  let coreMessageLines = [];\n  for (const line of lines) {\n    let isCutoff = false;\n    for (const pattern of cutoffPatterns) {\n      if (pattern.test(line.trim())) {\n        isCutoff = true;\n        break;\n      }\n    }\n    if (isCutoff) break;\n    coreMessageLines.push(line);\n  }\n  return coreMessageLines.join('\\n').trim().replace(/(\\r\\n|\\n|\\r){3,}/g, '\\n\\n');\n}\n\n// --- Main n8n Processing Logic ---\n\nconst items = $input.all();\n\nfor (const item of items) {\n  const emlContent = item.json.data;\n  item.json.original_content = emlContent;\n  delete item.json.data;\n\n  // 1. Get the best text available (plain or HTML) using the new robust function\n  const decodedBody = getBestDecodedTextBody(emlContent);\n  \n  // 2. Extract structured data from both the headers and the body\n  const structuredData = extractStructuredData(emlContent, decodedBody);\n\n  // 3. Extract the core \"human\" message\n  const coreMessage = extractCoreMessage(decodedBody);\n\n  // 4. Format the structured data into a nice string\n  const formattedSummary = formatStructuredData(structuredData);\n\n  // 5. Combine the core message and the formatted summary into a single text field\n  let combinedText = coreMessage;\n  if (coreMessage && formattedSummary) {\n    combinedText += `\\n\\n${formattedSummary}`;\n  } else if (formattedSummary) {\n    combinedText = formattedSummary;\n  }\n\n  item.json.text = combinedText.trim();\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3216,
+        2480
+      ],
+      "id": "14242dd5-65c3-4df1-a0d6-1740c9196c7e",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "=https://app.clio.com/api/v4/documents/{{ $('Loop Over Items2').item.json.raw_data.id }}/download",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=data"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3040,
+        1744
+      ],
+      "id": "90855678-d2d0-4338-bdf0-474d864ebd85",
+      "name": "clio- donwload doc1",
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.clio.com/oauth/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "authorization_code"
+            },
+            {
+              "name": "client_id",
+              "value": "IHwk59a9ZZD92aJPZYMZonZtNPDyjvKNt6XbAZJd"
+            },
+            {
+              "name": "client_secret",
+              "value": "QLGwpF2KrzfMp38rGDzh4kbAUQvvucSu7iiDvbY3"
+            },
+            {
+              "name": "redirect_uri",
+              "value": "https://n8n.customaistudio.io/rest/oauth2-credential/callback"
+            },
+            {
+              "name": "code",
+              "value": "oZceeg9SMIt9S4v6cWxr"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        1744
+      ],
+      "id": "b447ac4f-191d-48ba-88e5-bdeaeb2ff4b9",
+      "name": "Clio - Exchange Code for Token2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// This code is for an n8n Function node.\n// It processes only the first item from the input and checks for two types of unreadable text.\n\nconst textToEvaluate = $input.first().json.text;\n\n// --- Configuration ---\n// This threshold defines the percentage of non-alphanumeric characters (symbols)\n// that will trigger the text to be flagged as unreadable.\n// 0.3 means 30%. You can adjust this value if needed.\nconst SYMBOL_RATIO_THRESHOLD = 0.3;\n// -------------------\n\n// Create a new object to hold the output data, starting with the input data.\nconst newItem = { ...$input.first().json };\n\n// Default status is '1' (normal text)\nlet encodingStatus = 1;\n\n// Only perform checks if textToEvaluate is a non-empty string\nif (typeof textToEvaluate === 'string' && textToEvaluate.length > 0) {\n\n  // --- CHECK 1: Look for common mojibake patterns from bad encoding ---\n  // This detects sequences like 'Ã©', 'Â€', or the replacement character '�'.\n  const mojibakeRegex = /Ã[©ÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ]|Â[€¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿]|�/;\n  const hasMojibake = mojibakeRegex.test(textToEvaluate);\n\n  // --- CHECK 2: Look for a high ratio of symbols to alphanumeric characters ---\n  // This helps catch structural gibberish from corrupted PDF text layers.\n  \n  // First, remove all whitespace to not count it in the total length or symbol count\n  const textWithoutWhitespace = textToEvaluate.replace(/\\s/g, '');\n  \n  let hasHighSymbolRatio = false;\n  \n  if (textWithoutWhitespace.length > 0) {\n    // Find all characters that are NOT letters or numbers\n    const symbols = textWithoutWhitespace.match(/[^a-zA-Z0-9]/g) || [];\n    const symbolCount = symbols.length;\n    \n    // Calculate the ratio\n    const symbolRatio = symbolCount / textWithoutWhitespace.length;\n    \n    // Check if the ratio exceeds our defined threshold\n    hasHighSymbolRatio = symbolRatio > SYMBOL_RATIO_THRESHOLD;\n  }\n\n  // --- FINAL DECISION ---\n  // If EITHER check is true, mark the text as unreadable.\n  if (hasMojibake || hasHighSymbolRatio) {\n    encodingStatus = 2; // Unreadable text detected\n  }\n}\n\n// Add the result to the new item's JSON data\nnewItem.encoding_status = encodingStatus;\n\n// Return the new item. n8n expects an array of items.\nreturn [{ json: newItem }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        1504
+      ],
+      "id": "e5deb184-006a-446a-8dca-82b63a1cb3ba",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5a7b2c31-14e5-4814-ba7d-a6cfd2d8c107",
+              "leftValue": "={{ $json.encoding_status }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4016,
+        1504
+      ],
+      "id": "7c7e600c-4758-43a9-a650-8b371f078734",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        1968
+      ],
+      "id": "3ed5b2ad-c5d3-46c2-8e9b-fde82dec00e3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "master_documents",
+          "mode": "list",
+          "cachedResultName": "master_documents"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "vectorized": "={{ false }}",
+            "id": "={{ $('Set File ID1').item.json.row_id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source_entity_id",
+              "displayName": "source_entity_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "raw_data",
+              "displayName": "raw_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "object",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "synced_at",
+              "displayName": "synced_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "source_event_tbl_id",
+              "displayName": "source_event_tbl_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "is_deleted",
+              "displayName": "is_deleted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "vectorized",
+              "displayName": "vectorized",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1936,
+        2528
+      ],
+      "id": "71b12cf1-8da5-4142-8eb1-2635b3437693",
+      "name": "embeddingIsFalse",
+      "credentials": {
+        "postgres": {
+          "id": "aTvNipAOTuou5XGq",
+          "name": "Jeannie-ai"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {}
+      }
+    ],
+    "Clio - Exchange Code for Token1": [
+      {
+        "json": {
+          "access_token": "19352-apt5rmptFfhBePGAQlKDHmadXjGL8cPpIM",
+          "refresh_token": "eGqoIX6y2ltGFTzcszP7SeFAYE88WCtl6zugH9qA",
+          "token_type": "bearer",
+          "expires_in": 2592000
+        }
+      }
+    ],
+    "Clio - Exchange Code for Token2": [
+      {
+        "json": {
+          "access_token": "19352-apt5rmptFfhBePGAQlKDHmadXjGL8cPpIM",
+          "refresh_token": "eGqoIX6y2ltGFTzcszP7SeFAYE88WCtl6zugH9qA",
+          "token_type": "bearer",
+          "expires_in": 2592000
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Embeddings OpenAI3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Values & metadata": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DOCX to Text": {
+      "main": [
+        [
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload File1": {
+      "main": [
+        [
+          {
+            "node": "Get url",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Markdown1": {
+      "main": [
+        [
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is OCR Needed?1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clio - Exchange Code for Token2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get url": {
+      "main": [
+        [
+          {
+            "node": "Get OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get OCR": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Markdown1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Document Text1": {
+      "main": [
+        [
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set File ID1": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Docs from vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text1": {
+      "main": [
+        [
+          {
+            "node": "Is OCR Needed?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Summarize1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize1": {
+      "main": [
+        [
+          {
+            "node": "Set Schema1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from Excel1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from CSV1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "DOCX to Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Document Text1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Extract Document Text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from Excel1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert Table Rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Schema1": {
+      "main": [
+        [
+          {
+            "node": "Update Schema for Document Metadata1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from CSV1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Insert Table Rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Set File ID1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader1",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clio- donwload doc": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "embeddingIsFalse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Document Metadata": {
+      "main": [
+        [
+          {
+            "node": "Clio - Exchange Code for Token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Docs from vector": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Data Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Data Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert Document Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update rows in a table1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clio - Exchange Code for Token1": {
+      "main": [
+        [
+          {
+            "node": "clio- donwload doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Update rows in a table1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get 500 but no image types": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clio - Exchange Code for Token2": {
+      "main": [
+        [
+          {
+            "node": "clio- donwload doc1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "clio- donwload doc1": {
+      "main": [
+        [
+          {
+            "node": "Upload File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get Values & metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clio - Exchange Code for Token2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get 500 but no image types",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "embeddingIsFalse": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "da94f458-6100-470b-91de-4645a9326359",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1954c8c806bedb8f0628725b26b786028ade16c78a82bc25deb9dd961e036832"
+  },
+  "id": "hXkyStRFfG6LzDJ9",
+  "tags": [
+    {
+      "createdAt": "2025-07-31T02:48:02.177Z",
+      "updatedAt": "2025-07-31T02:48:02.177Z",
+      "id": "PzjOsVxfoYkDfwBQ",
+      "name": "working"
+    }
+  ]
+}

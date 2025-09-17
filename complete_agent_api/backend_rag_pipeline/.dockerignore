@@ -1,0 +1,13 @@
+# Overwrite existing .dockerignore with a new one for the refactored service
+__pycache__
+.pytest_cache
+venv
+venv_linux
+.env
+*.pyc
+
+# Exclude old directories that are no longer needed
+Local_Files/
+Google_Drive/
+common/
+tests/

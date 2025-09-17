@@ -1,0 +1,51 @@
+cd D:\CAiS\Jeannie-ai
+
+# Create or update a .gitignore at repo root (safe patterns):
+@"
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Tests
+.pytest_cache/
+
+# Env
+.env
+**/.env
+
+# Node (if present)
+node_modules/
+
+# OS
+.DS_Store
+"@ | Out-File -Encoding UTF8 .gitignore
+
+# Create a sanitized example env for docs (edit placeholders later)
+@"
+ENVIRONMENT=production
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=YOUR_LLM_API_KEY
+LLM_CHOICE=gpt-4o-mini
+VISION_LLM_CHOICE=gpt-4o-mini
+
+EMBEDDING_PROVIDER=openai
+EMBEDDING_BASE_URL=https://api.openai.com/v1
+EMBEDDING_API_KEY=YOUR_EMBEDDING_API_KEY
+EMBEDDING_MODEL_CHOICE=text-embedding-3-small
+
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+SUPABASE_SERVICE_KEY=YOUR_SUPABASE_SERVICE_KEY
+DATABASE_URL=postgresql://USER:PASS@HOST:PORT/DBNAME  # Supabase "Transaction Pooler"
+
+BRAVE_API_KEY=     # or leave blank and use SEARXNG_BASE_URL
+SEARXNG_BASE_URL=
+
+# Optional Langfuse
+LANGFUSE_PUBLIC_KEY=
+LANGFUSE_SECRET_KEY=
+LANGFUSE_HOST=https://us.cloud.langfuse.com
+"@ | Out-File -Encoding UTF8 complete_agent_api\backend_agent_api\.env.example
