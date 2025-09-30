@@ -63,7 +63,7 @@ class ClioClient:
 
     def download_document(self, document_id: str) -> bytes:
         """
-        Downloads a document's content from Clio.
+        Downloads a document's content from Clio with timeout and retry logic.
 
         Args:
             document_id: The unique identifier for the Clio document.
@@ -73,12 +73,99 @@ class ClioClient:
         
         Raises:
             requests.exceptions.HTTPError: If the download request fails.
+            requests.exceptions.Timeout: If the download times out.
+            requests.exceptions.RequestException: For other network issues.
         """
-        logger.debug(f"Downloading document {document_id} from Clio.")
+        logger.info(f"Starting download of document {document_id} from Clio.")
         url = f"{self.base_url}/documents/{document_id}/download"
-        response = requests.get(url, headers=self.get_auth_headers())
-        response.raise_for_status()
-        logger.debug(f"Successfully downloaded document {document_id}.")
-        return response.content
+        
+        # Retry configuration
+        max_retries = 3
+        base_delay = 1
+        timeout = 300  # 5 minutes timeout for large files
+        
+        for attempt in range(max_retries):
+            try:
+                logger.debug(f"Download attempt {attempt + 1}/{max_retries} for document {document_id}")
+                
+                # Use stream=True for large files and add timeout
+                response = requests.get(
+                    url, 
+                    headers=self.get_auth_headers(),
+                    stream=True,
+                    timeout=timeout
+                )
+                # Handle specific HTTP errors with better messaging
+                if response.status_code == 404:
+                    error_msg = f"Document {document_id} not found in Clio (404). Document may have been deleted or access revoked."
+                    logger.error(error_msg)
+                    raise requests.exceptions.HTTPError(error_msg, response=response)
+                elif response.status_code == 403:
+                    error_msg = f"Access denied for document {document_id} (403). Check permissions."
+                    logger.error(error_msg)
+                    raise requests.exceptions.HTTPError(error_msg, response=response)
+                elif response.status_code >= 400:
+                    error_msg = f"Client error {response.status_code} for document {document_id}: {response.reason}"
+                    logger.error(error_msg)
+                    raise requests.exceptions.HTTPError(error_msg, response=response)
+                
+                response.raise_for_status()
+                
+                # Download content with progress indication
+                content_length = response.headers.get('content-length')
+                if content_length:
+                    total_size = int(content_length)
+                    logger.info(f"Downloading {total_size:,} bytes for document {document_id}")
+                else:
+                    logger.info(f"Downloading document {document_id} (size unknown)")
+                
+                # Collect content
+                content = b""
+                downloaded = 0
+                chunk_size = 8192  # 8KB chunks
+                
+                for chunk in response.iter_content(chunk_size=chunk_size):
+                    if chunk:
+                        content += chunk
+                        downloaded += len(chunk)
+                        
+                        # Log progress for large files
+                        if content_length and total_size > 1024 * 1024:  # > 1MB
+                            progress = (downloaded / total_size) * 100
+                            if downloaded % (chunk_size * 100) == 0:  # Log every ~800KB
+                                logger.debug(f"Downloaded {progress:.1f}% ({downloaded:,}/{total_size:,} bytes)")
+                
+                logger.info(f"Successfully downloaded document {document_id} ({len(content):,} bytes)")
+                return content
+                
+            except requests.exceptions.Timeout:
+                logger.warning(f"Timeout on attempt {attempt + 1} for document {document_id}")
+                if attempt == max_retries - 1:
+                    logger.error(f"Max retries exceeded. Download failed for document {document_id}")
+                    raise
+                time.sleep(base_delay * (2 ** attempt))  # Exponential backoff
+                
+            except requests.exceptions.ConnectionError as e:
+                logger.warning(f"Connection error on attempt {attempt + 1} for document {document_id}: {e}")
+                if attempt == max_retries - 1:
+                    logger.error(f"Max retries exceeded. Download failed for document {document_id}")
+                    raise
+                time.sleep(base_delay * (2 ** attempt))  # Exponential backoff
+                
+            except requests.exceptions.HTTPError as e:
+                # Don't retry on client errors (4xx), but retry on server errors (5xx)
+                if 400 <= response.status_code < 500:
+                    logger.error(f"Client error {response.status_code} for document {document_id}: {e}")
+                    raise
+                else:
+                    logger.warning(f"Server error on attempt {attempt + 1} for document {document_id}: {e}")
+                    if attempt == max_retries - 1:
+                        logger.error(f"Max retries exceeded. Download failed for document {document_id}")
+                        raise
+                    time.sleep(base_delay * (2 ** attempt))  # Exponential backoff
+                    
+            except Exception as e:
+                logger.error(f"Unexpected error downloading document {document_id}: {e}")
+                raise
 
 clio_client = ClioClient()

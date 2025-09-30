@@ -13,7 +13,7 @@ from processing.ocr import mistral_ocr
 
 logger = logging.getLogger(__name__)
 
-def extract_text_from_pdf(content: bytes) -> Tuple[str, bool]:
+def extract_text_from_pdf(content: bytes, filename: str = "document.pdf") -> Tuple[str, bool]:
     """
     Extracts text from a PDF, with a fallback to OCR.
     Returns the extracted text and a boolean indicating if OCR was used.
@@ -23,18 +23,18 @@ def extract_text_from_pdf(content: bytes) -> Tuple[str, bool]:
         text = "".join(page.extract_text() for page in pdf_reader.pages)
         if not text.strip():
             logger.warning("PDF text extraction resulted in empty content. Falling back to OCR.")
-            return mistral_ocr.ocr_document(content), True
+            return mistral_ocr.ocr_document(content, filename), True
 
         # Simple check to see if OCR is needed (e.g., scanned document)
         if len(text.strip()) < 100:
             logger.info("Extracted text is very short. Attempting OCR as a fallback.")
-            return mistral_ocr.ocr_document(content), True
+            return mistral_ocr.ocr_document(content, filename), True
         logger.debug("Successfully extracted text from PDF without OCR.")
         return text, False
     except Exception as e:
         logger.error(f"Failed to parse PDF directly, falling back to OCR. Error: {e}", exc_info=True)
         # Fallback to OCR on any parsing error
-        return mistral_ocr.ocr_document(content), True
+        return mistral_ocr.ocr_document(content, filename), True
 
 def extract_text_from_docx(content: bytes) -> str:
     """

@@ -36,7 +36,7 @@ from tools import (
 
 # ========== Helper function to get model configuration ==========
 def get_model():
-    llm = os.getenv('LLM_CHOICE') or 'gpt-4o-mini'
+    llm = os.getenv('LLM_CHOICE') or 'gpt-4.1'
     base_url = os.getenv('LLM_BASE_URL') or 'https://api.openai.com/v1'
     api_key = os.getenv('LLM_API_KEY') or 'ollama'
 
@@ -50,15 +50,7 @@ class AgentDeps:
     http_client: AsyncClient
     brave_api_key: str | None
     searxng_base_url: str | None
-    memories: str
-
-# To use the code execution MCP server:
-# First uncomment the line below that defines 'code_execution_server', then also uncomment 'mcp_servers=[code_execution_server]'
-# Start this in a separate terminal with this command after installing Deno:
-# deno run -N -R=node_modules -W=node_modules --node-modules-dir=auto jsr:@pydantic/mcp-run-python sse
-# Instructions for installing Deno here: https://github.com/denoland/deno/
-# Pydantic AI docs for this MCP server: https://ai.pydantic.dev/mcp/run-python/
-# code_execution_server = MCPServerHTTP(url='http://localhost:3001/sse')  
+    memories: str 
 
 agent = Agent(
     get_model(),
